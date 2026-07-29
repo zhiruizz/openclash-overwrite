@@ -1,0 +1,11 @@
++rule-providers:
+  Steam:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://example.com/Steam.yaml"
+    path: "./rule_provider/Steam.yaml"
+    interval: 86400
+
++rules:
+  - RULE-SET,Steam,♻️ 自动选择
