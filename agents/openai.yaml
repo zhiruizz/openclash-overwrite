@@ -1,4 +1,4 @@
 interface:
   display_name: "OpenClash Overwrite"
-  short_description: "Convert OpenClash rule providers and rules to additive YAML"
-  default_prompt: "Convert my OpenClash overwrite script and custom rules into one validated YAML module using +rule-providers and +rules."
+  short_description: "Create safe OpenClash provider and RULE-SET overwrites"
+  default_prompt: "Convert my OpenClash overwrite script and custom rules into a validated YAML module or an ASCII-only shell overwrite if Unicode policy groups are not preserved."

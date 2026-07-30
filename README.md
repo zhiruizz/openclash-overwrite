@@ -1,54 +1,20 @@
 # OpenClash Overwrite Skill
 
-用于将 OpenClash 旧式 Shell 覆写脚本中的 `ruby_merge_hash` 规则提供者，以及分离的 `RULE-SET` 自定义规则，转换成一个使用 `+rule-providers` 和 `+rules` 的可追加 YAML 覆写模块。
+帮助 Codex 创建、迁移和排查 OpenClash 的 `rule-providers` 与 `RULE-SET` 覆写。
 
-## 主要功能
+该 Skill 支持两种输出：
 
-- 转换 `ruby_merge_hash ... ['rule-providers'] ...` 声明
-- 合并独立的 `rules:` / `+rules:` 规则块
-- 保留 provider 名称、URL、路径、顺序、策略组名称和 emoji
-- 检查缺失 provider、未引用 provider、重复项及 classical provider 格式问题
-- 避免普通 `rules:` 覆盖订阅原有规则
+- `--mode yaml`：生成覆写模块的 `[YAML]` 内容，适用于策略组名称为 ASCII 或已验证不会损坏 Unicode 的设备。
+- `--mode shell`：生成 ASCII-only 的 `openclash_custom_overwrite.sh`，适用于 iStoreOS/OpenClash 覆写模块会损坏中文、Emoji 或 Unicode 转义的设备。
 
-## 作为 ChatGPT Skill 安装
-
-下载仓库根目录的 `skill.zip`，然后在 ChatGPT 的 Skills 页面上传。
-
-Skill 源文件位于：
-
-- `SKILL.md`
-- `agents/openai.yaml`
-- `scripts/convert_openclash_overwrite.py`
-- `references/openclash-overwrite.md`
-- `assets/openclash-overwrite.example.yaml`
-
-## 本地转换
+不要把 `+rule-providers` / `+rules` 直接粘贴到 `openclash_custom_overwrite.sh`；该文件会作为 shell 脚本执行。
 
 ```bash
 python3 scripts/convert_openclash_overwrite.py \
   --script legacy.sh \
   --rules rules.yaml \
-  --output overwrite.yaml
+  --mode shell \
+  --output openclash_custom_overwrite.sh
 ```
 
-当 Shell 文件末尾已经包含 `rules:` 块时，可以省略 `--rules`。
-
-## 输出示例
-
-```yaml
-+rule-providers:
-  Steam:
-    type: http
-    behavior: classical
-    format: yaml
-    url: "https://example.com/Steam.yaml"
-    path: "./rule_provider/Steam.yaml"
-    interval: 86400
-
-+rules:
-  - RULE-SET,Steam,♻️ 自动选择
-```
-
-## 背景
-
-该 Skill 基于 OpenClash 覆写模块的实际迁移经验整理。关键点是在同一个 YAML 覆写模块中使用 `+rule-providers` 注册 provider，并使用 `+rules` 追加 `RULE-SET`，而不是继续依赖 Ruby 数组插入规则。
+详细迁移、诊断和验证方法见 [references/openclash-overwrite.md](references/openclash-overwrite.md)。

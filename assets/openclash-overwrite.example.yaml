@@ -1,11 +1,15 @@
+[YAML]
 +rule-providers:
   Steam:
     type: http
-    behavior: classical
-    format: yaml
-    url: "https://example.com/Steam.yaml"
-    path: "./rule_provider/Steam.yaml"
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs"
     interval: 86400
 
 +rules:
-  - RULE-SET,Steam,♻️ 自动选择
+  - RULE-SET,Steam,Proxy
+
+# Use this module only after verifying that the device preserves the target
+# policy-group characters. For Chinese or Emoji names that become ?????, use
+# scripts/convert_openclash_overwrite.py --mode shell instead.

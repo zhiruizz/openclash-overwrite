@@ -1,47 +1,39 @@
 ---
 name: openclash-overwrite
-description: Convert, create, review, and troubleshoot OpenClash overwrite configurations that use rule providers and RULE-SET rules. Use when a user provides an OpenClash custom Shell overwrite script containing ruby_merge_hash or ruby_arr_insert, a separate custom rules block, or an existing YAML overwrite module and wants one valid YAML module using +rule-providers and +rules. Preserve provider names, URLs, paths, intervals, formats, rule order, policy-group names, spaces, capitalization, and emoji exactly. Also use to diagnose provider-reference mismatches, accidental replacement of subscription rules, and classical provider format errors.
+description: Create, convert, review, and troubleshoot OpenClash rule-provider and RULE-SET overwrites. Use when a user provides a legacy openclash_custom_overwrite.sh, custom rules, or an overwrite module and needs a safe migration, especially when a provider or rule fails to appear, a policy group is not found, or Chinese/Emoji policy-group names are corrupted.
 ---
 
-# OpenClash Overwrite
+# OpenClash overwrite
 
-Convert legacy or split OpenClash rule-provider configuration into one additive YAML overwrite module.
+Choose the implementation based on the router's actual overwrite loader; do not assume every OpenClash build handles YAML module text identically.
 
 ## Workflow
 
-1. Inspect all supplied configuration fragments.
-2. Extract each provider from `ruby_merge_hash ... ['rule-providers'] ...` or an existing YAML `rule-providers` block.
-3. Extract each `RULE-SET` entry from `rules:`, `+rules:`, custom-rule text, or `ruby_arr_insert` calls.
-4. Emit one YAML document containing `+rule-providers` followed by `+rules`.
-5. Validate names, ordering, indentation, provider formats, and policy-group references.
-6. Return a directly pasteable YAML code block and a short note about any unresolved issue.
+1. Inspect the legacy script, custom rules, target config, and recent OpenClash log.
+2. Confirm each provider name, URL, path, behavior, format, interval, and `RULE-SET` order.
+3. Read `references/openclash-overwrite.md` before choosing an output mode.
+4. Use a `[YAML]` module only when the device preserves the required policy-group characters in its generated config.
+5. Use `openclash_custom_overwrite.sh` with an ASCII-only Ruby payload when the module loader corrupts Chinese, Emoji, or Unicode escapes.
+6. Restart OpenClash and verify the generated config, the core status, and at least one matching log entry.
 
-For a local file conversion:
+## Non-negotiable rules
+
+- Never paste YAML keys such as `+rule-providers:` directly into `openclash_custom_overwrite.sh`; that file is executed as POSIX shell.
+- Put YAML module content under a module file's `[YAML]` section.
+- `RULE-SET` provider names must exactly equal provider keys.
+- The target policy group must exactly equal `proxy-groups.name`, including every Emoji code point, space, and flag variant.
+- Use `+rule-providers` and `+rules` for additive module semantics. Confirm that the resulting rules are before `MATCH`.
+- Treat `????`, literal `U0001F...`, or `proxy [...] not found` in the log as an encoding failure, not a provider-download failure.
+- Do not add a `RULE-SET` for an unused provider unless the user requested a routing policy.
+
+## Conversion tool
+
+Use the bundled converter for common legacy declarations:
 
 ```bash
-python3 scripts/convert_openclash_overwrite.py --script legacy.sh --rules rules.yaml --output overwrite.yaml
+python3 scripts/convert_openclash_overwrite.py --script legacy.sh --rules rules.yaml --mode yaml --output overwrite.module
 ```
 
-## Output requirements
+Use `--mode shell` when policy-group text is corrupted by the `[YAML]` module loader. The shell output embeds data as ASCII Base64 and lets Ruby write UTF-8 safely on the router.
 
-- Use `+rule-providers`, not plain `rule-providers`, unless replacement semantics are requested.
-- Use `+rules`, not plain `rules`, unless replacing the complete rule list is requested.
-- Remove Shell syntax from YAML output.
-- Preserve provider key case exactly.
-- Preserve policy-group names exactly, including emoji.
-- Preserve rule order.
-- Do not silently replace URLs, paths, behavior, format, or intervals.
-- Do not invent RULE-SET entries for unused providers.
-- Keep UTF-8 emoji literal.
-
-## Validation checklist
-
-1. RULE-SET provider names must match provider keys exactly.
-2. Policy groups must match `proxy-groups.name` exactly.
-3. No duplicate provider keys.
-4. HTTP providers retain URLs and intervals.
-5. File providers retain paths.
-6. Classical YAML providers normally contain top-level `payload:`.
-7. YAML must not contain Shell syntax.
-
-See `references/openclash-overwrite.md` for migration details.
+See `references/openclash-overwrite.md` for module layout, diagnostics, and verification commands.
